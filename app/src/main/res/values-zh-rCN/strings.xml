@@ -262,4 +262,64 @@
 
     <!-- Logcat -->
     <string name="title_filter_log_level">请选择日志过滤等级</string>
+    <string name="logcat_title">日志</string>
+    <string name="logcat_empty_title">暂无日志</string>
+    <string name="logcat_empty_desc">运行事件与 Shizuku 调用记录会实时显示在这里。</string>
+    <string name="logcat_clear">清空日志</string>
+    <string name="logcat_export">导出日志</string>
+    <string name="logcat_scroll_bottom">滚至最新</string>
+    <string name="logcat_copied">已复制该条日志</string>
+    <string name="dump_empty_filter">无匹配配置项</string>
+    <string name="dump_empty_filter_desc">换个关键词筛选 CarrierConfig 内容。</string>
+    <string name="dump_search_placeholder">搜索键名或数值</string>
+
+    <!-- Prism UI Sections & Hero -->
+    <string name="section_5g_network">5G 网络与信号</string>
+    <string name="section_4g_voice">4G 与语音通话</string>
+    <string name="section_network_tools">网络验证与出口</string>
+    <string name="section_extra_sim">当前操作 SIM</string>
+    <string name="ims_hero_registered">IMS 已注册</string>
+    <string name="ims_hero_unregistered">IMS 未注册</string>
+    <string name="ims_hero_registering">正在注册 IMS…</string>
+    <string name="ims_hero_unknown">状态待同步</string>
+    <string name="ims_hero_tap_register">轻点右侧按钮触发注册</string>
+    <string name="ims_hero_ready_hint">高清语音与 5G 能力已就绪</string>
+    <string name="ims_hero_all_sim_title">所有 SIM 卡</string>
+    <string name="ims_hero_shizuku_title">需要连接 Shizuku</string>
+    <string name="ims_hero_shizuku_not_running_desc">请先启动 Shizuku 服务，以读取 SIM 卡并下发 IMS 配置。</string>
+    <string name="ims_hero_shizuku_no_perm_desc">授予 Shizuku 权限后即可调整运营商配置。</string>
+    <string name="shizuku_badge_ready">Shizuku 已就绪</string>
+    <string name="shizuku_badge_not_running">未运行</string>
+    <string name="shizuku_badge_no_permission">未授权</string>
+    <string name="shizuku_badge_checking">检查中</string>
+    <string name="shizuku_badge_need_update">需更新</string>
+    <string name="label_version">当前版本</string>
+    <string name="label_device">设备型号</string>
+    <string name="label_android">Android 版本</string>
+    <string name="label_patch">安全补丁</string>
+    <string name="label_shizuku">Shizuku 状态</string>
+    <string name="copied_to_clipboard">已复制到剪贴板</string>
+    <string name="backup_actions_title">备份操作</string>
+
+    <!-- Appearance Settings -->
+    <string name="appearance_section">外观</string>
+    <string name="appearance_theme_mode">深浅模式</string>
+    <string name="appearance_theme_system">跟随系统</string>
+    <string name="appearance_theme_light">浅色</string>
+    <string name="appearance_theme_dark">深色</string>
+    <string name="appearance_accent_color">强调色</string>
+    <string name="appearance_seed_system">跟随系统</string>
+    <string name="appearance_color_style">色彩风格</string>
+    <string name="appearance_style_vivid">鲜明</string>
+    <string name="appearance_style_tinted">轻染</string>
+    <string name="appearance_style_soft">柔和</string>
+    <string name="appearance_style_monochrome">单色</string>
+    <string name="appearance_pure_black">纯黑深色模式</string>
+    <string name="appearance_pure_black_desc">深色模式下使用纯黑底板（适合 OLED 屏幕）</string>
+    <string name="appearance_prefix_icons">彩色前置图标</string>
+    <string name="appearance_prefix_icons_desc">按功能分类为列表图标添加彩色底托</string>
+    <string name="appearance_liquid_glass">液态玻璃材质</string>
+    <string name="appearance_glass_none">关闭</string>
+    <string name="appearance_glass_standard">标准</string>
+    <string name="appearance_glass_ultra">极致</string>
 </resources>

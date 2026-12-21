@@ -1,22 +1,18 @@
 package io.github.vvb2060.ims.ui.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.vvb2060.ims.ui.prism.PrismAlertDialog
+import io.github.vvb2060.ims.ui.prism.PrismGroupedDivider
+import io.github.vvb2060.ims.ui.prism.PrismSelectionRow
 
 @Composable
 fun <T> SingleChoiceDialog(
@@ -31,48 +27,31 @@ fun <T> SingleChoiceDialog(
     onConfirm: (T) -> Unit,
 ) {
     if (!openDialog) return
-    var selected by remember { mutableStateOf<T?>(null) }
+    var selected by remember { mutableStateOf(initialValue) }
     LaunchedEffect(initialValue) {
         selected = initialValue
     }
-    AlertDialog(
+    PrismAlertDialog(
+        title = title,
+        confirmText = confirmText,
+        dismissText = dismissText,
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column {
-                list.forEach { item ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = (selected == item),
-                                onClick = { selected = item }),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = (selected == item),
-                            onClick = { selected = item })
-                        Text(converter(item))
-                    }
-                }
-            }
+        onConfirm = {
+            selected?.let(onConfirm)
+            onDismiss()
         },
-        confirmButton = {
-            TextButton(onClick = {
-                selected?.let {
-                    onConfirm(it)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            list.forEachIndexed { index, item ->
+                PrismSelectionRow(
+                    title = converter(item),
+                    selected = selected == item,
+                    onClick = { selected = item },
+                )
+                if (index < list.lastIndex) {
+                    PrismGroupedDivider()
                 }
-                onDismiss()
-            }) {
-                Text(confirmText)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = {
-                onDismiss()
-            }) {
-                Text(dismissText)
             }
         }
-    )
+    }
 }

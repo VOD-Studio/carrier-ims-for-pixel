@@ -262,4 +262,64 @@
 
     <!-- Logcat -->
     <string name="title_filter_log_level">Select filter log level</string>
+    <string name="logcat_title">Logs</string>
+    <string name="logcat_empty_title">No logs yet</string>
+    <string name="logcat_empty_desc">Runtime and Shizuku events will appear here.</string>
+    <string name="logcat_clear">Clear Logs</string>
+    <string name="logcat_export">Export Logs</string>
+    <string name="logcat_scroll_bottom">Scroll to Latest</string>
+    <string name="logcat_copied">Log line copied</string>
+    <string name="dump_empty_filter">No matching keys</string>
+    <string name="dump_empty_filter_desc">Try another keyword to filter CarrierConfig.</string>
+    <string name="dump_search_placeholder">Filter keys or values</string>
+
+    <!-- Prism UI Sections & Hero -->
+    <string name="section_5g_network">5G Network &amp; Signal</string>
+    <string name="section_4g_voice">4G &amp; Voice Calling</string>
+    <string name="section_network_tools">Network &amp; Connectivity</string>
+    <string name="section_extra_sim">Active SIM</string>
+    <string name="ims_hero_registered">IMS Registered</string>
+    <string name="ims_hero_unregistered">IMS Unregistered</string>
+    <string name="ims_hero_registering">Registering IMS…</string>
+    <string name="ims_hero_unknown">IMS Status Unknown</string>
+    <string name="ims_hero_tap_register">Tap to register IMS</string>
+    <string name="ims_hero_ready_hint">Voice and 5G services ready</string>
+    <string name="ims_hero_all_sim_title">All SIM Cards</string>
+    <string name="ims_hero_shizuku_title">Shizuku Required</string>
+    <string name="ims_hero_shizuku_not_running_desc">Start the Shizuku service to read SIM cards and configure IMS.</string>
+    <string name="ims_hero_shizuku_no_perm_desc">Grant Shizuku permission to unlock carrier IMS controls.</string>
+    <string name="shizuku_badge_ready">Shizuku Ready</string>
+    <string name="shizuku_badge_not_running">Not Running</string>
+    <string name="shizuku_badge_no_permission">No Permission</string>
+    <string name="shizuku_badge_checking">Checking</string>
+    <string name="shizuku_badge_need_update">Update Needed</string>
+    <string name="label_version">Version</string>
+    <string name="label_device">Device</string>
+    <string name="label_android">Android</string>
+    <string name="label_patch">Security Patch</string>
+    <string name="label_shizuku">Shizuku</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="backup_actions_title">Backup Snapshot</string>
+
+    <!-- Appearance Settings -->
+    <string name="appearance_section">Appearance</string>
+    <string name="appearance_theme_mode">Theme Mode</string>
+    <string name="appearance_theme_system">System</string>
+    <string name="appearance_theme_light">Light</string>
+    <string name="appearance_theme_dark">Dark</string>
+    <string name="appearance_accent_color">Accent Color</string>
+    <string name="appearance_seed_system">System</string>
+    <string name="appearance_color_style">Color Style</string>
+    <string name="appearance_style_vivid">Vivid</string>
+    <string name="appearance_style_tinted">Tinted</string>
+    <string name="appearance_style_soft">Soft</string>
+    <string name="appearance_style_monochrome">Monochrome</string>
+    <string name="appearance_pure_black">Pure Black (OLED)</string>
+    <string name="appearance_pure_black_desc">Use true black background in dark mode</string>
+    <string name="appearance_prefix_icons">Colored Icon Badges</string>
+    <string name="appearance_prefix_icons_desc">Tint list icons by functional category</string>
+    <string name="appearance_liquid_glass">Liquid Glass</string>
+    <string name="appearance_glass_none">Off</string>
+    <string name="appearance_glass_standard">Standard</string>
+    <string name="appearance_glass_ultra">Ultra</string>
 </resources>

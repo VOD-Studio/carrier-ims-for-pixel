@@ -14,18 +14,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ryfineZ/carrier-ims-for-pixel/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ryfineZ/carrier-ims-for-pixel"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/ryfineZ/carrier-ims-for-pixel"></a>
+  <a href="https://github.com/VOD-Studio/carrier-ims-for-pixel/releases"><img alt="Release" src="https://img.shields.io/github/v/release/VOD-Studio/carrier-ims-for-pixel"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/VOD-Studio/carrier-ims-for-pixel"></a>
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Android%2013%2B-3DDC84">
   <img alt="Device" src="https://img.shields.io/badge/Device-Pixel%20Tensor-blue">
   <img alt="Permission" src="https://img.shields.io/badge/Requires-Shizuku-orange">
 </p>
 
-## Repository Migration Note
+## Repository Note
 
-- Repository has been renamed from `ryfineZ/TurboIMS` to `ryfineZ/carrier-ims-for-pixel`.
-- Use `3.8.5` or later. In-app actions (`Check Update / Submit Issue / Open Repo`) now point to the new repository.
-- If an old build fails to update or open issue links, install manually from the new Releases page.
+- This repository is hosted at `VOD-Studio/carrier-ims-for-pixel`.
+- In-app actions (`Check Update / Submit Issue / Open Repo`) now point to `VOD-Studio/carrier-ims-for-pixel`.
 
 ## Positioning
 
@@ -58,7 +57,7 @@ Recent improvements include:
 
 ## Quick Start
 
-1. Download APK from [Releases](https://github.com/ryfineZ/carrier-ims-for-pixel/releases)
+1. Download APK from [Releases](https://github.com/VOD-Studio/carrier-ims-for-pixel/releases)
 2. Install and start [Shizuku](https://shizuku.rikka.app/)
 3. Open app and grant Shizuku permission
 4. Select SIM and toggle required features
@@ -105,7 +104,7 @@ SIGN_KEY_PASSWORD=***
 
 ### "Check update / Submit issue" fails on old versions
 
-- The repository has been renamed to `ryfineZ/carrier-ims-for-pixel`; old links may fail in some clients or network conditions.
+- The repository is now hosted at `VOD-Studio/carrier-ims-for-pixel`; old links may fail in some clients or network conditions.
 - Upgrade to `3.8.5` or later. New versions use the new repository endpoints and include a legacy API fallback for update checks.
 - If in-app update fails on an old build, download and install APK manually from the new Releases page.
 
@@ -120,10 +119,11 @@ SIGN_KEY_PASSWORD=***
 ## Changelog
 
 - Full changelog: [CHANGELOG.md](CHANGELOG.md)
-- Releases: [GitHub Releases](https://github.com/ryfineZ/carrier-ims-for-pixel/releases)
+- Releases: [GitHub Releases](https://github.com/VOD-Studio/carrier-ims-for-pixel/releases)
 
 ## Credits
 
+- [ryfineZ/carrier-ims-for-pixel](https://github.com/ryfineZ/carrier-ims-for-pixel)
 - [Mystery00/TurboIMS](https://github.com/Mystery00/TurboIMS)
 - [vvb2060/Ims](https://github.com/vvb2060/Ims)
 - [kyujin-cho/pixel-volte-patch](https://github.com/kyujin-cho/pixel-volte-patch)

@@ -75,19 +75,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 
-private const val REPO_OWNER = "VOD-Studio"
-private const val REPO_NAME = "carrier-ims-for-pixel"
-private const val REPO_URL = "https://github.com/$REPO_OWNER/$REPO_NAME"
-private const val REPO_ISSUE_URL = "https://github.com/$REPO_OWNER/$REPO_NAME/issues/new"
-private val RELEASES_LATEST_API_URLS = listOf(
-    "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest",
-)
+private val REPO_SLUG = BuildConfig.GITHUB_REPO
+private val REPO_NAME = REPO_SLUG.substringAfter('/', "carrier-ims-for-pixel")
+private val REPO_URL = "https://github.com/$REPO_SLUG"
+private val REPO_ISSUE_URL = "$REPO_URL/issues/new"
+private val RELEASES_LATEST_API_URL = "https://api.github.com/repos/$REPO_SLUG/releases/latest"
+private val RELEASES_LIST_API_URL = "https://api.github.com/repos/$REPO_SLUG/releases?per_page=1"
 private const val UPDATE_APK_MIME_TYPE = "application/vnd.android.package-archive"
 private const val UNKNOWN_INSTALLER_SOURCE_SETTINGS_SCHEME = "package:"
 private val VERSION_DISPLAY_WITH_REV_REGEX = Regex("""\d+\.\d+\.\d+\.[rd]\d+""")
@@ -98,6 +98,12 @@ private data class ReleaseInfo(
     val downloadUrl: String,
     val releaseNotes: String,
 )
+
+private sealed interface ReleaseFetchResult {
+    data class Available(val release: ReleaseInfo) : ReleaseFetchResult
+    data object NoRelease : ReleaseFetchResult
+    data class Failed(val message: String) : ReleaseFetchResult
+}
 
 private data class UpdateDialogState(
     val currentVersion: String,
@@ -432,7 +438,7 @@ class MainActivity : BaseActivity() {
             val currentVersion = BuildConfig.VERSION_NAME
             val result = fetchLatestReleaseInfo()
             checkingUpdate = false
-            val release = result.getOrNull()
+            val release = (result as? ReleaseFetchResult.Available)?.release
             hasUpdateAvailable = release != null && isVersionNewer(release.version, currentVersion)
             latestAvailableVersion = if (hasUpdateAvailable) release?.version else null
         }
@@ -616,32 +622,41 @@ class MainActivity : BaseActivity() {
                 val currentVersion = BuildConfig.VERSION_NAME
                 val result = fetchLatestReleaseInfo()
                 checkingUpdate = false
-                val release = result.getOrNull()
-                if (release == null) {
-                    hasUpdateAvailable = false
-                    latestAvailableVersion = null
-                    Toast.makeText(
-                        context,
-                        this@MainActivity.getString(
-                            R.string.update_check_failed,
-                            result.exceptionOrNull()?.message ?: "unknown error",
-                        ),
-                        Toast.LENGTH_LONG,
-                    ).show()
-                    return@launch
+                when (result) {
+                    is ReleaseFetchResult.NoRelease -> {
+                        hasUpdateAvailable = false
+                        latestAvailableVersion = null
+                        Toast.makeText(context, R.string.update_no_release, Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+
+                    is ReleaseFetchResult.Failed -> {
+                        hasUpdateAvailable = false
+                        latestAvailableVersion = null
+                        Toast.makeText(
+                            context,
+                            this@MainActivity.getString(R.string.update_check_failed, result.message),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                        return@launch
+                    }
+
+                    is ReleaseFetchResult.Available -> {
+                        val release = result.release
+                        if (!isVersionNewer(release.version, currentVersion)) {
+                            hasUpdateAvailable = false
+                            latestAvailableVersion = null
+                            Toast.makeText(context, R.string.update_latest, Toast.LENGTH_SHORT).show()
+                            return@launch
+                        }
+                        hasUpdateAvailable = true
+                        latestAvailableVersion = release.version
+                        updateDialogState = UpdateDialogState(
+                            currentVersion = currentVersion,
+                            latest = release,
+                        )
+                    }
                 }
-                if (!isVersionNewer(release.version, currentVersion)) {
-                    hasUpdateAvailable = false
-                    latestAvailableVersion = null
-                    Toast.makeText(context, R.string.update_latest, Toast.LENGTH_SHORT).show()
-                    return@launch
-                }
-                hasUpdateAvailable = true
-                latestAvailableVersion = release.version
-                updateDialogState = UpdateDialogState(
-                    currentVersion = currentVersion,
-                    latest = release,
-                )
             }
         }
 
@@ -1418,21 +1433,37 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private suspend fun fetchLatestReleaseInfo(): Result<ReleaseInfo> {
+    private suspend fun fetchLatestReleaseInfo(): ReleaseFetchResult {
         return withContext(Dispatchers.IO) {
-            val attempts = mutableListOf<String>()
-            for (apiUrl in RELEASES_LATEST_API_URLS) {
-                val release = runCatching { fetchLatestReleaseInfo(apiUrl) }.getOrNull()
-                if (release != null) {
-                    return@withContext Result.success(release)
+            runCatching {
+                val (code, body) = httpGetGitHubApi(RELEASES_LATEST_API_URL)
+                when {
+                    code in 200..299 -> parseReleaseJson(JSONObject(body))
+                    code == HttpURLConnection.HTTP_NOT_FOUND -> {
+                        val (listCode, listBody) = httpGetGitHubApi(RELEASES_LIST_API_URL)
+                        if (listCode !in 200..299) {
+                            ReleaseFetchResult.Failed("HTTP $listCode")
+                        } else {
+                            val array = JSONArray(listBody)
+                            if (array.length() == 0) {
+                                ReleaseFetchResult.NoRelease
+                            } else {
+                                val first = array.optJSONObject(0)
+                                    ?: return@runCatching ReleaseFetchResult.NoRelease
+                                parseReleaseJson(first)
+                            }
+                        }
+                    }
+
+                    else -> ReleaseFetchResult.Failed("HTTP $code")
                 }
-                attempts += apiUrl
+            }.getOrElse { error ->
+                ReleaseFetchResult.Failed(error.message ?: error.javaClass.simpleName)
             }
-            Result.failure(IllegalStateException("release fetch failed: ${attempts.joinToString()}"))
         }
     }
 
-    private fun fetchLatestReleaseInfo(apiUrl: String): ReleaseInfo {
+    private fun httpGetGitHubApi(apiUrl: String): Pair<Int, String> {
         val connection = (URL(apiUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 10_000
@@ -1442,31 +1473,38 @@ class MainActivity : BaseActivity() {
         }
         try {
             val responseCode = connection.responseCode
-            if (responseCode !in 200..299) {
-                throw IllegalStateException("HTTP $responseCode")
-            }
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(body)
-            val tagName = json.optString("tag_name").ifBlank { json.optString("name") }
-            val releaseNotes = json.optString("body", "")
-            val assets = json.optJSONArray("assets")
-            var apkUrl: String? = null
-            if (assets != null) {
-                for (i in 0 until assets.length()) {
-                    val asset = assets.optJSONObject(i) ?: continue
-                    val url = asset.optString("browser_download_url")
-                    if (url.endsWith(".apk", ignoreCase = true)) {
-                        apkUrl = url
-                        break
-                    }
-                }
-            }
-            if (tagName.isBlank()) throw IllegalStateException("invalid release tag")
-            if (apkUrl.isNullOrBlank()) throw IllegalStateException(getString(R.string.update_no_apk))
-            return ReleaseInfo(tagName, apkUrl, releaseNotes)
+            val stream = if (responseCode in 200..299) connection.inputStream else connection.errorStream
+            val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            return responseCode to body
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun parseReleaseJson(json: JSONObject): ReleaseFetchResult {
+        val tagName = json.optString("tag_name").ifBlank { json.optString("name") }
+        val releaseNotes = json.optString("body", "")
+        val assets = json.optJSONArray("assets")
+        var preferredApkUrl: String? = null
+        var fallbackApkUrl: String? = null
+        if (assets != null) {
+            for (i in 0 until assets.length()) {
+                val asset = assets.optJSONObject(i) ?: continue
+                val url = asset.optString("browser_download_url")
+                if (url.endsWith(".apk", ignoreCase = true)) {
+                    if (!url.contains("debug", ignoreCase = true)) {
+                        preferredApkUrl = url
+                        break
+                    } else if (fallbackApkUrl == null) {
+                        fallbackApkUrl = url
+                    }
+                }
+            }
+        }
+        val apkUrl = preferredApkUrl ?: fallbackApkUrl
+        if (tagName.isBlank()) return ReleaseFetchResult.Failed("invalid release tag")
+        if (apkUrl.isNullOrBlank()) return ReleaseFetchResult.Failed(getString(R.string.update_no_apk))
+        return ReleaseFetchResult.Available(ReleaseInfo(tagName, apkUrl, releaseNotes))
     }
 
     override fun onResume() {

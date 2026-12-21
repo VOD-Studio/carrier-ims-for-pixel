@@ -234,6 +234,7 @@
     <string name="sim_list_refresh">SIM list refreshed</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_latest">You already have the latest version</string>
+    <string name="update_no_release">No published releases yet</string>
     <string name="update_no_apk">No downloadable APK found</string>
     <string name="update_check_failed">Failed to check updates: %s</string>
     <string name="update_found_title">New version found: %s</string>

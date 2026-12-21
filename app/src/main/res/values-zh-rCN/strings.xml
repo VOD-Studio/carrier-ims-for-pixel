@@ -234,6 +234,7 @@
     <string name="sim_list_refresh">SIM卡列表已刷新</string>
     <string name="update_checking">检查更新中…</string>
     <string name="update_latest">当前已是最新版本</string>
+    <string name="update_no_release">当前仓库暂无已发布版本</string>
     <string name="update_no_apk">未找到可下载的安装包</string>
     <string name="update_check_failed">检查更新失败：%s</string>
     <string name="update_found_title">发现新版本：%s</string>

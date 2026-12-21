@@ -24,6 +24,19 @@ val gitVersionName: String =
         )
     }.standardOutput.asText.get().trim()
 val appVersionName: String = libs.versions.app.version.get()
+val githubRepository: String = run {
+    val fromEnv = providers.environmentVariable("GITHUB_REPOSITORY").orNull?.trim().orEmpty()
+    if (fromEnv.matches(Regex("""[^/\s]+/[^/\s]+"""))) {
+        return@run fromEnv
+    }
+    val remoteUrl = runCatching {
+        providers.exec {
+            commandLine("git", "remote", "get-url", "origin")
+        }.standardOutput.asText.get().trim()
+    }.getOrDefault("")
+    val match = Regex("""github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?$""").find(remoteUrl)
+    match?.groupValues?.getOrNull(1) ?: "VOD-Studio/carrier-ims-for-pixel"
+}
 val debugApplicationIdSuffix: String =
     providers.gradleProperty("turboims.debugApplicationIdSuffix")
         .orElse(providers.environmentVariable("TURBOIMS_DEBUG_APPLICATION_ID_SUFFIX"))
@@ -49,6 +62,7 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = gitVersionCode
         versionName = appVersionName
+        buildConfigField("String", "GITHUB_REPO", "\"$githubRepository\"")
         ndk {
             abiFilters.add("arm64-v8a")
         }

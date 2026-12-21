@@ -798,21 +798,11 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
     }
 
     fun buildSuggestedApnConfig(selectedSim: SimSelection): ApnDraftConfig {
-        val mcc = SupportRules.normalizeMcc(selectedSim.mcc)
-        val mnc = SupportRules.normalizeMnc(selectedSim.mnc)
-        val apn = when {
-            mcc == "460" && mnc in setOf("00", "02", "04", "07", "08") -> "cmnet"
-            mcc == "460" && mnc in setOf("01", "06", "09") -> "3gnet"
-            mcc == "460" && mnc in setOf("03", "05", "11", "12") -> "ctnet"
-            else -> "internet"
-        }
-        val name = selectedSim.carrierName.ifBlank { selectedSim.showTitle }.ifBlank { "Carrier IMS APN" }
-        return ApnDraftConfig(
-            name = name,
-            apn = apn,
-            type = "default,supl,ims",
-            mcc = mcc,
-            mnc = mnc,
+        return SupportRules.buildSuggestedApnDraft(
+            mccRaw = selectedSim.mcc,
+            mncRaw = selectedSim.mnc,
+            carrierName = selectedSim.carrierName,
+            showTitle = selectedSim.showTitle,
         )
     }
 
@@ -1140,6 +1130,7 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
             "enable_cross_sim_calling_on_opportunistic_data_bool" to "机会数据跨 SIM 通话",
             "vonr_enabled_bool" to "VoNR",
             "vonr_setting_visibility_bool" to "VoNR 开关可见",
+            "nr_advanced_sa_icon_supported_bool" to "5G SA 高级图标",
             "sim_country_iso_override_string" to "SIM ISO 覆盖",
         )
         val diagReadKeys = linkedSetOf<String>().apply {

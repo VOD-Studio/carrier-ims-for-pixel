@@ -27,6 +27,7 @@ class ImsModifier : Instrumentation() {
         private const val KEY_NR_ADVANCED_CAPABLE_PCO_ID = "nr_advanced_capable_pco_id_int"
         private const val KEY_INCLUDE_LTE_FOR_NR_ADVANCED_THRESHOLD_BANDWIDTH =
             "include_lte_for_nr_advanced_threshold_bandwidth_bool"
+        internal const val KEY_NR_ADVANCED_SA_ICON_SUPPORTED = "nr_advanced_sa_icon_supported_bool"
         private const val NR_ADVANCED_THRESHOLD_KHZ_FOR_5GA = 110_000
         private const val NR_ICON_CONFIGURATION_5GA =
             "connected_mmwave:5G_Plus,connected:5G,connected_rrc_idle:5G,not_restricted_rrc_idle:5G,not_restricted_rrc_con:5G"
@@ -162,6 +163,8 @@ class ImsModifier : Instrumentation() {
                     )
                     bundle.putIntArray(KEY_ADDITIONAL_NR_ADVANCED_BANDS, NR_ADVANCED_BANDS_FOR_CHINA)
                     bundle.putString(KEY_5G_ICON_CONFIGURATION, NR_ICON_CONFIGURATION_5GA)
+                    // Android 17+ SA 规则要求显式开启该开关，否则 5G SA 下不会进入 NR Advanced（5G+）图标状态。
+                    bundle.putBoolean(KEY_NR_ADVANCED_SA_ICON_SUPPORTED, true)
                     // 将 PCO 约束置零，避免被运营商 PCO gate 阻断 NR Advanced 图标显示。
                     bundle.putInt(KEY_NR_ADVANCED_CAPABLE_PCO_ID, 0)
                 }

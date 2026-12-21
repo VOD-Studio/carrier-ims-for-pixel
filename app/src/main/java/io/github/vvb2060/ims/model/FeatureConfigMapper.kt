@@ -10,6 +10,7 @@ object FeatureConfigMapper {
     private const val KEY_NR_ADVANCED_THRESHOLD_BANDWIDTH_KHZ = "nr_advanced_threshold_bandwidth_khz_int"
     private const val KEY_ADDITIONAL_NR_ADVANCED_BANDS = "additional_nr_advanced_bands_int_array"
     private const val KEY_5G_ICON_CONFIGURATION = "5g_icon_configuration_string"
+    private const val KEY_NR_ADVANCED_SA_ICON_SUPPORTED = "nr_advanced_sa_icon_supported_bool"
     private const val KEY_NR_ADVANCED_CAPABLE_PCO_ID = "nr_advanced_capable_pco_id_int"
     private const val KEY_VONR_ENABLED = "vonr_enabled_bool"
     private const val KEY_VONR_SETTING_VISIBILITY = "vonr_setting_visibility_bool"
@@ -28,6 +29,7 @@ object FeatureConfigMapper {
         KEY_NR_ADVANCED_THRESHOLD_BANDWIDTH_KHZ,
         KEY_ADDITIONAL_NR_ADVANCED_BANDS,
         KEY_5G_ICON_CONFIGURATION,
+        KEY_NR_ADVANCED_SA_ICON_SUPPORTED,
         KEY_NR_ADVANCED_CAPABLE_PCO_ID,
         KEY_INCLUDE_LTE_FOR_NR_ADVANCED_THRESHOLD_BANDWIDTH,
         CarrierConfigManager.KEY_SHOW_4G_FOR_LTE_DATA_ICON_BOOL,
@@ -114,13 +116,16 @@ object FeatureConfigMapper {
         val thresholdEnabled = thresholds?.contentEquals(FIVE_G_THRESHOLDS) == true
         map[Feature.FIVE_G_THRESHOLDS] = FeatureValue(thresholdEnabled, FeatureValueType.BOOLEAN)
 
-        val fiveGPlusIconEnabled = bundle.containsKey(KEY_NR_ADVANCED_THRESHOLD_BANDWIDTH_KHZ) ||
-            bundle.containsKey(KEY_ADDITIONAL_NR_ADVANCED_BANDS) ||
-            bundle.containsKey(KEY_5G_ICON_CONFIGURATION) ||
-            bundle.containsKey(KEY_NR_ADVANCED_CAPABLE_PCO_ID) ||
-            bundle.containsKey(
-                KEY_INCLUDE_LTE_FOR_NR_ADVANCED_THRESHOLD_BANDWIDTH
-            )
+        val fiveGPlusIconEnabled = isFiveGPlusIconEnabled(
+            iconConfig = bundle.getStringOrDefault(KEY_5G_ICON_CONFIGURATION, ""),
+            thresholdKhz = if (bundle.containsKey(KEY_NR_ADVANCED_THRESHOLD_BANDWIDTH_KHZ)) {
+                bundle.getInt(KEY_NR_ADVANCED_THRESHOLD_BANDWIDTH_KHZ, 0)
+            } else {
+                0
+            },
+            additionalBands = bundle.getIntArray(KEY_ADDITIONAL_NR_ADVANCED_BANDS),
+            saIconSupported = bundle.getBooleanOrDefault(KEY_NR_ADVANCED_SA_ICON_SUPPORTED, false),
+        )
         map[Feature.FIVE_G_PLUS_ICON] = FeatureValue(fiveGPlusIconEnabled, FeatureValueType.BOOLEAN)
 
         val show4g = bundle.getBooleanOrDefault(
@@ -130,6 +135,18 @@ object FeatureConfigMapper {
         map[Feature.SHOW_4G_FOR_LTE] = FeatureValue(show4g, FeatureValueType.BOOLEAN)
 
         return map
+    }
+
+    internal fun isFiveGPlusIconEnabled(
+        iconConfig: String,
+        thresholdKhz: Int,
+        additionalBands: IntArray?,
+        saIconSupported: Boolean,
+    ): Boolean {
+        return saIconSupported ||
+            iconConfig.contains("5G_Plus") ||
+            thresholdKhz > 0 ||
+            additionalBands?.isNotEmpty() == true
     }
 
     private fun Bundle.getBooleanOrDefault(key: String, default: Boolean): Boolean {

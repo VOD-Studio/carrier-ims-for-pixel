@@ -505,6 +505,31 @@ object SupportRules {
             backupMnc != selectedMnc
     }
 
+    fun buildSuggestedApnDraft(
+        mccRaw: String,
+        mncRaw: String,
+        carrierName: String,
+        showTitle: String,
+    ): ApnDraftConfig {
+        val mcc = normalizeMcc(mccRaw)
+        val mnc = normalizeMnc(mncRaw)
+        val apn = when {
+            mcc == "460" && mnc in setOf("00", "02", "04", "07", "08") -> "cmnet"
+            mcc == "460" && mnc in setOf("01", "06", "09") -> "3gnet"
+            mcc == "460" && mnc in setOf("03", "05", "11", "12") -> "ctnet"
+            else -> "internet"
+        }
+        val name = carrierName.ifBlank { showTitle }.ifBlank { "Carrier IMS APN" }
+        return ApnDraftConfig(
+            name = name,
+            apn = apn,
+            // 数据 APN 不得混入 ims，避免劫持独立 IMS PDN 导致无 P-CSCF、VoLTE/VoNR 注册失败及 5G SA 退网。
+            type = "default,supl",
+            mcc = mcc,
+            mnc = mnc,
+        )
+    }
+
     fun validateApnDraft(config: ApnDraftConfig): String? {
         val mcc = normalizeMcc(config.mcc)
         val mnc = normalizeMnc(config.mnc)

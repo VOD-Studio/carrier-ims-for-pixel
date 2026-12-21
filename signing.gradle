@@ -1,17 +1,37 @@
-def kFile = rootProject.file('local.properties')
 def props = new Properties()
+def kFile = rootProject.file('local.properties')
 if (kFile.canRead()) {
-    props.load(new FileInputStream(kFile))
+    kFile.withInputStream { props.load(it) }
+}
 
-    if (props != null) {
-        android.signingConfigs.sign.storeFile file(props['SIGN_KEY_STORE_FILE'])
-        android.signingConfigs.sign.storePassword props['SIGN_KEY_STORE_PASSWORD']
-        android.signingConfigs.sign.keyAlias props['SIGN_KEY_ALIAS']
-        android.signingConfigs.sign.keyPassword props['SIGN_KEY_PASSWORD']
-    }
+def resolveProp = { String key ->
+    def fromFile = props.getProperty(key)?.trim()
+    if (fromFile) return fromFile
+    def fromEnv = System.getenv(key)?.trim()
+    return fromEnv ?: null
+}
+
+def storeFilePath = resolveProp('SIGN_KEY_STORE_FILE')
+def storePasswordValue = resolveProp('SIGN_KEY_STORE_PASSWORD')
+def keyAliasValue = resolveProp('SIGN_KEY_ALIAS')
+def keyPasswordValue = resolveProp('SIGN_KEY_PASSWORD')
+
+def hasReleaseSigning = storeFilePath && storePasswordValue && keyAliasValue && keyPasswordValue
+
+if (hasReleaseSigning) {
+    android.signingConfigs.sign.storeFile = file(storeFilePath)
+    android.signingConfigs.sign.storePassword = storePasswordValue
+    android.signingConfigs.sign.keyAlias = keyAliasValue
+    android.signingConfigs.sign.keyPassword = keyPasswordValue
+    android.buildTypes.release.signingConfig = android.signingConfigs.sign
 } else {
-    android.signingConfigs.sign.storeFile file(System.getenv('SIGN_KEY_STORE_FILE'))
-    android.signingConfigs.sign.storePassword System.getenv('SIGN_KEY_STORE_PASSWORD')
-    android.signingConfigs.sign.keyAlias System.getenv('SIGN_KEY_ALIAS')
-    android.signingConfigs.sign.keyPassword System.getenv('SIGN_KEY_PASSWORD')
+    tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+        doFirst {
+            throw new GradleException(
+                'Release signing is not configured. Provide SIGN_KEY_STORE_FILE, ' +
+                'SIGN_KEY_STORE_PASSWORD, SIGN_KEY_ALIAS, and SIGN_KEY_PASSWORD ' +
+                'in local.properties or environment variables.'
+            )
+        }
+    }
 }

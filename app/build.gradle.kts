@@ -71,7 +71,6 @@ android {
             if (debugApplicationIdSuffix.isNotBlank()) {
                 applicationIdSuffix = debugApplicationIdSuffix
             }
-            signingConfig = signingConfigs.getByName("sign")
         }
         release {
             isMinifyEnabled = true
@@ -80,7 +79,6 @@ android {
             vcsInfo.include = false
             proguardFiles("proguard-rules.pro")
             versionNameSuffix = ".r$gitVersionCode.$gitVersionName"
-            signingConfig = signingConfigs.getByName("sign")
         }
     }
     compileOptions {
